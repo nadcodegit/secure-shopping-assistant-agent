@@ -1,0 +1,8 @@
+rules:
+  - id: hardcoded-google-api-key
+    patterns:
+      - pattern-regex: AIzaSy[A-Za-z0-9_\-]*
+    message: "Hardcoded Google API key detected. Please use environment variables or a secret manager instead of hardcoding credentials."
+    languages:
+      - python
+    severity: ERROR
