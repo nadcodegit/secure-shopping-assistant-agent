@@ -24,12 +24,7 @@ from google.adk.models import Gemini
 from google.genai import types
 
 import os
-import google.auth
 
-_, project_id = google.auth.default()
-os.environ["GOOGLE_CLOUD_PROJECT"] = project_id
-os.environ["GOOGLE_CLOUD_LOCATION"] = "global"
-os.environ["GOOGLE_GENAI_USE_VERTEXAI"] = "True"
 
 
 DISCOUNT_CODES = {
@@ -92,7 +87,7 @@ def redeem_discount_code(code: str, user_id: str) -> str:
 root_agent = Agent(
     name="root_agent",
     model=Gemini(
-        model="gemini-flash-latest",
+        model="gemini-2.5-flash",
         retry_options=types.HttpRetryOptions(attempts=3),
         api_key=os.environ.get("GEMINI_API_KEY"),
     ),
