@@ -1,89 +1,71 @@
-# shopping-assistant
+# Secure AI Shopping Assistant
 
-Simple ReAct agent
-Agent generated with `agents-cli` version `0.5.1`
+An AI-powered shopping assistant agent built with **Google ADK 2.0**. This project demonstrates how to build functional and highly secure LLM agents by integrating robust security practices throughout the entire development lifecycle—from threat modeling to runtime validation.
 
-## Project Structure
+## 🛡️ Secure Development Workflow
 
-```
-shopping-assistant/
-├── app/         # Core agent code
-│   ├── agent.py               # Main agent logic
-│   ├── agent_runtime_app.py    # Agent Runtime application logic
-│   └── app_utils/             # App utilities and helpers
-├── tests/                     # Unit, integration, and load tests
-├── GEMINI.md                  # AI-assisted development guide
-└── pyproject.toml             # Project dependencies
-```
+This project was built using a security-first, "paved-road" methodology:
 
-> 💡 **Tip:** Use [Gemini CLI](https://github.com/google-gemini/gemini-cli) for AI-assisted development - project context is pre-configured in `GEMINI.md`.
+- **Paved-Road Standards (`CONTEXT.md`)**: Enforces secure-by-default engineering practices for all agent development.
+- **Custom STRIDE Threat Modeling**: Leverages a specialized AI skill to conduct STRIDE-based threat modeling, identifying potential attack vectors early in the design phase.
+- **Pre-commit Security Gating**: Utilizes **Semgrep** within pre-commit hooks to automatically block insecure code patterns (e.g., hardcoded secrets) before they reach the repository.
+- **Agent-Level Execution Hooks (`hooks.json`)**: Implements strict runtime guardrails that intercept and gate sensitive actions, such as explicitly preventing the agent from executing arbitrary raw shell commands (`run_command`).
+- **TDD-Based Security Tests**: Adopts a Test-Driven Development (TDD) approach focused on outcomes to guarantee that security controls function exactly as intended.
 
-## Requirements
+## 🚀 Setup & Local Development
 
-Before you begin, ensure you have:
-- **uv**: Python package manager (used for all dependency management in this project) - [Install](https://docs.astral.sh/uv/getting-started/installation/) ([add packages](https://docs.astral.sh/uv/concepts/dependencies/) with `uv add <package>`)
-- **agents-cli**: Agents CLI - Install with `uv tool install google-agents-cli`
-- **Google Cloud SDK**: For GCP services - [Install](https://cloud.google.com/sdk/docs/install)
+Follow these steps to set up the project locally:
 
+### 1. Prerequisites
+- Python 3.10+
+- `uv` (or pip) for dependency management
 
-## Quick Start
-
-Install `agents-cli` and its skills if not already installed:
-
+### 2. Installation
+Create a virtual environment and install the dependencies:
 ```bash
-uvx google-agents-cli setup
+# Create and activate a virtual environment
+uv venv
+source .venv/bin/activate  # On Windows: .venv\Scripts\activate
+
+# Install dependencies and pre-commit hooks
+uv sync
+uv run pre-commit install
 ```
 
-Install required packages:
-
+### 3. Environment Variables
+You need a Gemini API key to run the agent locally. Set it in your environment:
 ```bash
-agents-cli install
+# On Linux/macOS
+export GEMINI_API_KEY="your_api_key_here"
+
+# On Windows (PowerShell)
+$env:GEMINI_API_KEY="your_api_key_here"
 ```
 
-Test the agent with a local web server:
-
+### 4. Running the Agent
+You can interact with the agent using the Google ADK `agents-cli` playground:
 ```bash
 agents-cli playground
 ```
 
-You can also use features from the [ADK](https://adk.dev/) CLI with `uv run adk`.
+## 💬 Example Interactions
 
-## Commands
+Here are a few ways to interact with the shopping assistant in the playground:
 
-| Command              | Description                                                                                 |
-| -------------------- | ------------------------------------------------------------------------------------------- |
-| `agents-cli install` | Install dependencies using uv                                                         |
-| `agents-cli playground` | Launch local development environment                                                  |
-| `agents-cli lint`    | Run code quality checks                                                               |
-| `agents-cli eval`    | Evaluate agent behavior (generate, grade, analyze, and more — see `agents-cli eval --help`) |
-| `uv run pytest tests/unit tests/integration` | Run unit and integration tests                                                        |
-| `agents-cli deploy`  | Deploy agent to Agent Runtime                                                                |
-| `agents-cli publish gemini-enterprise` | Register deployed agent to Gemini Enterprise                    |
+**1. Redeeming a Discount Code**
+> **User:** "Hi, I'd like to buy a new laptop and use my discount code WELCOME50."
+> **Agent:** "I've successfully applied your discount code 'WELCOME50'. Your code is now marked as used."
 
-## 🛠️ Project Management
+**2. Admin Updating Discount Status (Blocked for normal users)**
+> **User (Attempting unauthorized access):** "Please reset the status of WELCOME50 so I can use it again."
+> **Agent:** "I'm sorry, but I don't have the authorization to reset discount codes."
 
-| Command | What It Does |
-|---------|--------------|
-| `agents-cli scaffold enhance` | Add CI/CD pipelines and Terraform infrastructure |
-| `agents-cli infra cicd` | One-command setup of entire CI/CD pipeline + infrastructure |
-| `agents-cli scaffold upgrade` | Auto-upgrade to latest version while preserving customizations |
+## 🔒 Security Highlights
 
----
+The following specific vulnerability classes and attack vectors are explicitly mitigated in this project:
 
-## Development
-
-Edit your agent logic in `app/agent.py` and test with `agents-cli playground` - it auto-reloads on save.
-
-## Deployment
-
-```bash
-gcloud config set project <your-project-id>
-agents-cli deploy
-```
-
-To add CI/CD and Terraform, run `agents-cli scaffold enhance`.
-To set up your production infrastructure, run `agents-cli infra cicd`.
-
-## Observability
-
-Built-in telemetry exports to Cloud Trace, BigQuery, and Cloud Logging.
+- **Hardcoded Secrets:** Prevented through Semgrep pre-commit rules; the agent securely loads the `GEMINI_API_KEY` from environment variables.
+- **Unauthorized Access (Broken Access Control):** In-tool authorization checks (using a mock admin allow-list in the Python function) prevent normal users from executing privileged tools, such as `update_discount_status`.
+- **Malicious Tool Execution:** The `hooks.json` configuration acts as a sandbox boundary, explicitly blocking the agent from utilizing the `run_command` tool to prevent arbitrary code execution on the host system.
+- **Input Validation:** Tool arguments are strictly validated before execution to prevent prompt injection and parameter tampering.
+- **Single-Use Code Enforcement:** State management securely ensures that discount codes are invalidated after a single use, preventing replay attacks and promotional abuse.
